@@ -106,6 +106,10 @@ const ensureSandbox = () => {
 const copyFileToSandbox = (hostPath, sbxPath) => {
 	ensureSandbox();
 	try {
+		const dir = path.dirname(sbxPath);
+		if (dir != "." && dir != "/") {
+			execFileSync("docker", ["exec", sandbox_name, "mkdir", "-p", path.dirname(sbxPath)], { encoding: "utf8" });
+		}
 		execFileSync("docker", ["cp", "-L", hostPath, `${sandbox_name}:${sbxPath}`], { encoding: "utf8" });
 		return "OK";
 	}
