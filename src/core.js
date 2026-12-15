@@ -196,6 +196,9 @@ const functions = Object.assign(Object.create(null), {
 		if (!path) {
 			return "You don't have write access to this file";
 		}
+		if (!fs.existsSync(path) || !fs.statSync(path).isFile()) {
+			return "No such file";
+		}
 		const fileContent = fs.readFileSync(path, "utf8");
 		const usesCRLF = fileContent.includes("\r\n");
 		const arr = fileContent.replaceAll("\r\n", "\n").split(substring);
