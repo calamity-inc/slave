@@ -154,6 +154,15 @@ if (!profile) {
 	process.exit(1);
 }
 
+if (options.sandbox) {
+	const { spawnSync } = await import("node:child_process");
+	const dockerInfo = spawnSync("docker", ["info"], { stdio: "ignore" });
+	if (dockerInfo.error || dockerInfo.status !== 0) {
+		console.error("Sandbox requested (-s), but the Docker daemon is not running or not reachable. Start Docker and try again.");
+		process.exit(1);
+	}
+}
+
 let prompt = program.args.join(" ").trim();
 if (options.multiline) {
 	const { createInterface } = await import("node:readline");
