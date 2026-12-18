@@ -46,6 +46,8 @@ Subcommands:
 - `--list-skills`/`--skills` — list enabled and disabled skills
 - `--enable-skill` `<name>` — enable a skill
 - `--disable-skill` `<name>` — disable a skill
+- `--install-skill` `<url>` — install a skill from a GitHub SKILL.md URL (enabled)
+- `--download-skill` `<url>` — download a skill from a GitHub SKILL.md URL (disabled)
 - `--logs` — get info about logs
 
 ## Security

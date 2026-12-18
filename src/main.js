@@ -27,6 +27,8 @@ program
 	.option("--list-skills, --skills", "get info about enabled and disabled skills")
 	.option("--enable-skill <name>", "enable a skill")
 	.option("--disable-skill <name>", "disable a skill")
+	.option("--install-skill <url>", "install a skill from a GitHub SKILL.md URL (enabled)")
+	.option("--download-skill <url>", "download a skill from a GitHub SKILL.md URL (disabled)")
 	.option("--logs", "get info about logs")
 	.helpOption("-?, --help", "display help")
 	.parse();
@@ -126,6 +128,23 @@ if (options.enableSkill || options.disableSkill) {
 		process.exit(1);
 	}
 	console.log(`${enable ? "Enabled" : "Disabled"} ${name} skill.`);
+	process.exit(0);
+}
+if (options.installSkill || options.downloadSkill) {
+	if (options.installSkill && options.downloadSkill) {
+		console.error("Cannot use --install-skill and --download-skill together.");
+		process.exit(1);
+	}
+	const { downloadSkill } = await import("./skills.js");
+	const enable = !!options.installSkill;
+	try {
+		const name = await downloadSkill(options.installSkill || options.downloadSkill, enable);
+		console.log(`${enable ? "Installed" : "Downloaded"} ${name} skill${enable ? "" : " (disabled)"}.`);
+	}
+	catch (e) {
+		console.error(e.message);
+		process.exit(1);
+	}
 	process.exit(0);
 }
 if (options.logs) {
