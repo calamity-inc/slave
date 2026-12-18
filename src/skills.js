@@ -66,3 +66,21 @@ fs.mkdirSync(disabledSkillsDir, { recursive: true });
 
 export const skills = enumerateSkills(skillsDir);
 export const getDisabledSkills = () => enumerateSkills(disabledSkillsDir);
+
+export const setSkillEnabled = (name, enable) => {
+	const fromDir = enable ? disabledSkillsDir : skillsDir;
+	const toDir = enable ? skillsDir : disabledSkillsDir;
+	const skill = enumerateSkills(fromDir)[name];
+	if (!skill) {
+		const state = enable ? "enabled" : "disabled";
+		if (enumerateSkills(toDir)[name]) {
+			throw new Error(`Skill ${name} is already ${state}.`);
+		}
+		throw new Error(`No such ${enable ? "disabled" : "enabled"} skill: ${name}`);
+	}
+	const dest = path.join(toDir, path.basename(skill.path));
+	if (fs.existsSync(dest)) {
+		throw new Error(`Cannot ${enable ? "enable" : "disable"} ${name}: ${dest} already exists.`);
+	}
+	fs.renameSync(skill.path, dest);
+};

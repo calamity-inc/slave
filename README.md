@@ -44,6 +44,8 @@ Subcommands:
 - `--set-system`/`--set-system-prompt` `[prompt]` `[--long|--multiline]` — set or clear the system prompt
 - `--get-system`/`--get-system-prompt` — get the system prompt
 - `--list-skills` — list enabled and disabled skills
+- `--enable-skill` `<name>` — enable a skill
+- `--disable-skill` `<name>` — disable a skill
 - `--logs` — get info about logs
 
 ## Security

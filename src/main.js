@@ -25,6 +25,8 @@ program
 	.option("--set-system, --set-system-prompt", "set or clear the system prompt")
 	.option("--get-system, --get-system-prompt", "get the system prompt")
 	.option("--list-skills", "get info about enabled and disabled skills")
+	.option("--enable-skill <name>", "enable a skill")
+	.option("--disable-skill <name>", "disable a skill")
 	.option("--logs", "get info about logs")
 	.helpOption("-?, --help", "display help")
 	.parse();
@@ -106,6 +108,24 @@ if (options.updateApiKey) {
 	await promptForApiKey(options.updateApiKey);
 	saveState();
 	console.log("Saved.");
+	process.exit(0);
+}
+if (options.enableSkill || options.disableSkill) {
+	if (options.enableSkill && options.disableSkill) {
+		console.error("Cannot use --enable-skill and --disable-skill together.");
+		process.exit(1);
+	}
+	const { setSkillEnabled } = await import("./skills.js");
+	const enable = !!options.enableSkill;
+	const name = options.enableSkill || options.disableSkill;
+	try {
+		setSkillEnabled(name, enable);
+	}
+	catch (e) {
+		console.error(e.message);
+		process.exit(1);
+	}
+	console.log(`${enable ? "Enabled" : "Disabled"} ${name} skill.`);
 	process.exit(0);
 }
 if (options.logs) {
