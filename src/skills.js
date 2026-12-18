@@ -2,8 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { configDir } from "./paths.js";
 
-export const skillsDir = path.join(configDir, "skills");
-
 const unquote = (value) => {
 	const first = value[0];
 	if ((first === "\"" || first === "'") && value.at(-1) === first && value.length >= 2) {
@@ -36,24 +34,35 @@ const parseFrontmatter = (text) => {
 	return fields;
 };
 
-fs.mkdirSync(skillsDir, { recursive: true });
-export const skills = Object.create(null);
-for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
-	if (entry.isDirectory()) {
-		const skillPath = path.join(skillsDir, entry.name);
-		const skillFile = path.join(skillPath, "SKILL.md");
-		if (!fs.existsSync(skillFile)) {
-			console.log(`Invalid skill (missing SKILL.md): ${skillPath}`);
-			continue;
+const enumerateSkills = (skillsDir) => {
+	const skills = Object.create(null);
+	for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
+		if (entry.isDirectory()) {
+			const skillPath = path.join(skillsDir, entry.name);
+			const skillFile = path.join(skillPath, "SKILL.md");
+			if (!fs.existsSync(skillFile)) {
+				console.log(`Invalid skill (missing SKILL.md): ${skillPath}`);
+				continue;
+			}
+			const frontmatter = parseFrontmatter(fs.readFileSync(skillFile, "utf8"));
+			if (!frontmatter.description) {
+				console.log(`Invalid skill (missing description): ${skillPath}`);
+				continue;
+			}
+			skills[frontmatter.name || entry.name] = {
+				path: skillPath,
+				description: frontmatter.description,
+			};
 		}
-		const frontmatter = parseFrontmatter(fs.readFileSync(skillFile, "utf8"));
-		if (!frontmatter.description) {
-			console.log(`Invalid skill (missing description): ${skillPath}`);
-			continue;
-		}
-		skills[frontmatter.name || entry.name] = {
-			path: skillPath,
-			description: frontmatter.description,
-		};
 	}
-}
+	return skills;
+};
+
+export const skillsDir = path.join(configDir, "skills");
+export const disabledSkillsDir = path.join(configDir, "skills-disabled");
+
+fs.mkdirSync(skillsDir, { recursive: true });
+fs.mkdirSync(disabledSkillsDir, { recursive: true });
+
+export const skills = enumerateSkills(skillsDir);
+export const getDisabledSkills = () => enumerateSkills(disabledSkillsDir);

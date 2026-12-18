@@ -24,7 +24,7 @@ program
 	.option("--update-api-key <provider>", "update an API key")
 	.option("--set-system, --set-system-prompt", "set or clear the system prompt")
 	.option("--get-system, --get-system-prompt", "get the system prompt")
-	.option("--skills", "get info about skills")
+	.option("--list-skills", "get info about enabled and disabled skills")
 	.option("--logs", "get info about logs")
 	.helpOption("-?, --help", "display help")
 	.parse();
@@ -108,18 +108,6 @@ if (options.updateApiKey) {
 	console.log("Saved.");
 	process.exit(0);
 }
-if (options.skills) {
-	const { skillsDir, skills } = await import("./skills.js");
-	console.log(`Skills are loaded from ${skillsDir}`);
-	if (Object.keys(skills).length) {
-		console.log();
-		console.log(`Currently there's ${Object.keys(skills).length} skill${Object.keys(skills).length == 1 ? "" : "s"}:`);
-		for (const [name, skill] of Object.entries(skills)) {
-			console.log(`- ${name}: ${skill.description}`);
-		}
-	}
-	process.exit(0);
-}
 if (options.logs) {
 	const { logDir } = await import("./paths.js");
 	console.log(`Each invocation that prompts a model creates a log file in ${logDir}`);
@@ -139,6 +127,20 @@ if (options.getSystemPrompt) {
 }
 
 const { markdownToConsoleText } = await import("./markdown.js");
+
+if (options.listSkills) {
+	const { skillsDir, disabledSkillsDir, skills, getDisabledSkills } = await import("./skills.js");
+	const disabledSkills = getDisabledSkills();
+	console.log(
+		markdownToConsoleText(
+			`There ${Object.keys(skills).length == 1 ? "is" : "are"} **${Object.keys(skills).length}** enabled skill${Object.keys(skills).length == 1 ? "" : "s"} (stored in \`${skillsDir}\`)\n`
+			+ Object.entries(skills).map(([name, skill]) => `- ${name}: ${skill.description}`).join("\n")
+			+ `\n\nAnd **${Object.keys(disabledSkills).length}** disabled skill${Object.keys(disabledSkills).length == 1 ? "" : "s"} (stored in \`${disabledSkillsDir}\`)\n`
+			+ Object.entries(disabledSkills).map(([name, skill]) => `- ${name}: ${skill.description}`).join("\n")
+		)
+	);
+	process.exit(0);
+}
 
 const profile = state.profiles[options.profile ?? state.defaultProfile];
 if (!profile) {

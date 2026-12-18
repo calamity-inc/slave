@@ -43,7 +43,7 @@ Subcommands:
 - `--update-api-key` `<provider>` — update an API Key
 - `--set-system`/`--set-system-prompt` `[prompt]` `[--long|--multiline]` — set or clear the system prompt
 - `--get-system`/`--get-system-prompt` — get the system prompt
-- `--skills` — get info about skills
+- `--list-skills` — list enabled and disabled skills
 - `--logs` — get info about logs
 
 ## Security
