@@ -19,12 +19,12 @@ program
 	.option("--create-profile <name> <provider> <model>", "create a profile")
 	.option("--update-profile <name> <provider> <model>", "update a profile")
 	.option("--set-default", "set default profile")
-	.option("--list-profiles", "list all profiles")
+	.option("--list-profiles, --profiles", "list all profiles")
 	.option("--delete-profile <name>", "delete a profile")
 	.option("--update-api-key <provider>", "update an API key")
 	.option("--set-system, --set-system-prompt", "set or clear the system prompt")
 	.option("--get-system, --get-system-prompt", "get the system prompt")
-	.option("--list-skills", "get info about enabled and disabled skills")
+	.option("--list-skills, --skills", "get info about enabled and disabled skills")
 	.option("--enable-skill <name>", "enable a skill")
 	.option("--disable-skill <name>", "disable a skill")
 	.option("--logs", "get info about logs")
@@ -78,7 +78,7 @@ if (options.setDefault) {
 	console.log(`Set ${program.args[0]} as your default profile.`);
 	process.exit(0);
 }
-if (options.listProfiles) {
+if (options.listProfiles || options.profiles) {
 	const names = Object.keys(state.profiles);
 	if (names.length == 0) {
 		console.log("No profiles.");
@@ -148,7 +148,7 @@ if (options.getSystemPrompt) {
 
 const { markdownToConsoleText } = await import("./markdown.js");
 
-if (options.listSkills) {
+if (options.listSkills || options.skills) {
 	const { skillsDir, disabledSkillsDir, skills, getDisabledSkills } = await import("./skills.js");
 	const disabledSkills = getDisabledSkills();
 	console.log(
