@@ -130,7 +130,7 @@ const functions = Object.assign(Object.create(null), {
 			files = fs.readdirSync(path, { withFileTypes: true });
 		}
 		catch (e) {
-			return e.code;
+			return e.code ?? e.message;
 		}
 		return JSON.stringify(files.map(dirent => dirent.isDirectory() ? `${dirent.name}/` : dirent.name));
 	},
@@ -145,7 +145,7 @@ const functions = Object.assign(Object.create(null), {
 			files = fs.readdirSync(path, { withFileTypes: true, recursive });
 		}
 		catch (e) {
-			return e.code;
+			return e.code ?? e.message;
 		}
 		files = files.filter(dirent => dirent.isFile())
 			.map(dirent => {
@@ -188,7 +188,12 @@ const functions = Object.assign(Object.create(null), {
 		if (!path) {
 			return "You don't have write access to this file";
 		}
-		writeFileFromModel(path, data);
+		try {
+			writeFileFromModel(path, data);
+		}
+		catch (e) {
+			return e.code ?? e.message;
+		}
 		return "OK";
 	},
 	fileFindAndReplace: ({ path, substring, replacement, expectedMatches }) => {
