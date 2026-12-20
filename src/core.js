@@ -178,8 +178,8 @@ const functions = Object.assign(Object.create(null), {
 			return "No such file";
 		}
 		const cont = readFileForModel(path);
-		if (cont.length > 10485760) {
-			return "File is over 10485760 characters long";
+		if (cont.length > 1000000) {
+			return "File is over 1000000 characters long";
 		}
 		return cont;
 	},
